@@ -1,1 +1,1 @@
-拉取 GitHub 最新代码，执行 delivery.zip 中的 Gate 0.1 任务。只确认正式部署版本并备份 quiz_kv 数据库，不重复 Gate 0 审计。数据库备份使用本地普通 JSON，不加密，不上传 GitHub。完成后生成报告并推送
+拉取最新 GitHub 代码，执行 delivery.zip 中的 Gate 1 任务。使用传统模式 CloudBase 文档数据库，严格隔离生产环境。按任务要求完成测试，生成报告并推送 GitHub。遇到额外收费或环境类型不符时停止执行
