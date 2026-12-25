@@ -1,0 +1,706 @@
+{
+  "gate": "Gate 0",
+  "delivery_id": "gate0-audit-001",
+  "generated_utc": "2026-12-25T12:30:46Z",
+  "executive_status": "PARTIAL",
+  "repository": {
+    "url": "https://github.com/gfp9r2twdc-bit/checkcopilot",
+    "branch": "main",
+    "head_sha": "c6e1e40e3b16c776f8b512a36b1fd40628d08dde",
+    "working_tree_clean": true,
+    "report_base_commit": "c6e1e40e3b16c776f8b512a36b1fd40628d08dde"
+  },
+  "tooling": {
+    "cloudbase_cli": "3.9.5",
+    "node": "v24.19.0",
+    "python": "3.12.10"
+  },
+  "cloudbase": {
+    "provider": "CloudBase",
+    "env_id": "jealous-mockingbird-d5bne38576d9",
+    "region": "ap-shanghai",
+    "default_domain": "jealous-mockingbird-d5bne38576d9-1515092565.ap-shanghai.app.tcloudbase.com",
+    "cdn_domain": "jealous-mockingbird-d5bne38576d9-1515092565.tcloudbaseapp.com",
+    "bucket": "61a2-static-jealous-mockingbird-d5bne38576d9-1515092565",
+    "hosting_status": "online",
+    "index_document": "index.html",
+    "root_http_status": 404
+  },
+  "hosting_files": [
+    {
+      "path": "__auth/device/index.html",
+      "size_bytes": 327,
+      "last_modified_utc": "2026-10-23T07:39:43.000Z",
+      "etag": "\"9cfbd6e6c5a45f502a25b7a782def475\"",
+      "sha256": null,
+      "verification_status": "NOT_DOWNLOADED",
+      "notes": "Not downloaded/audited (CloudBase auth asset or archive)."
+    },
+    {
+      "path": "__auth/env/login.config.json",
+      "size_bytes": 1344,
+      "last_modified_utc": "2026-10-23T07:39:36.000Z",
+      "etag": "\"a2e62d9d829efe6dc46ef57eacba6269\"",
+      "sha256": null,
+      "verification_status": "NOT_DOWNLOADED",
+      "notes": "Not downloaded/audited (CloudBase auth asset or archive)."
+    },
+    {
+      "path": "__auth/env/logo.svg",
+      "size_bytes": 2222,
+      "last_modified_utc": "2026-10-23T07:39:36.000Z",
+      "etag": "\"bef3893c07e302680db23208169e2c5b\"",
+      "sha256": null,
+      "verification_status": "NOT_DOWNLOADED",
+      "notes": "Not downloaded/audited (CloudBase auth asset or archive)."
+    },
+    {
+      "path": "__auth/index.html",
+      "size_bytes": 468,
+      "last_modified_utc": "2026-10-23T07:39:43.000Z",
+      "etag": "\"2cb9c2fe155a20844b5444588df5f543\"",
+      "sha256": null,
+      "verification_status": "NOT_DOWNLOADED",
+      "notes": "Not downloaded/audited (CloudBase auth asset or archive)."
+    },
+    {
+      "path": "__auth/oauth/index.html",
+      "size_bytes": 326,
+      "last_modified_utc": "2026-10-23T07:39:43.000Z",
+      "etag": "\"cbd8c725536eb2a610e27bb75df2a669\"",
+      "sha256": null,
+      "verification_status": "NOT_DOWNLOADED",
+      "notes": "Not downloaded/audited (CloudBase auth asset or archive)."
+    },
+    {
+      "path": "build-1129/index.html",
+      "size_bytes": 252434,
+      "last_modified_utc": "2026-11-29T08:40:30.000Z",
+      "etag": "\"25d381cc19b5ed50d8ae7d3c8c03f1a5\"",
+      "sha256": "95fb512141f2f8cfc0de33e6546af34fd59172def757dba23777da35e22871d2",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Previous build (2026-11-29 08:40 UTC); lacks user_nickname handling."
+    },
+    {
+      "path": "build-1129/report.html",
+      "size_bytes": 128237,
+      "last_modified_utc": "2026-11-29T08:40:30.000Z",
+      "etag": "\"7ee0fb47acbf0904d08a7284d8a240ec\"",
+      "sha256": "f36cd2a5579776070d9c0180ce93bb9877e1285cbf67f598afbdda4a683865cb",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Previous report build; lacks user_nickname handling."
+    },
+    {
+      "path": "cloud-admin/index.html",
+      "size_bytes": 2754,
+      "last_modified_utc": "2026-12-25T02:57:36.000Z",
+      "etag": "\"d184c35006e0afff133156f8f230cf84\"",
+      "sha256": "ecf2f58529c914ca30405120a097293f02a749de823319cea50ab6e398bc7a17",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "CloudBase console shell (umi/Weda portal), not quiz frontend."
+    },
+    {
+      "path": "nov29/index.html",
+      "size_bytes": 252598,
+      "last_modified_utc": "2026-11-29T09:50:08.000Z",
+      "etag": "\"d9539c95bc8614de22af6f07d9f34a1e\"",
+      "sha256": "6ce45328e3a859386f24a045819508c914fc577ec144d536266f9539e6a461ef",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Latest deployed quiz frontend candidate; includes user_nickname display; inferred production V1."
+    },
+    {
+      "path": "nov29/report.html",
+      "size_bytes": 128404,
+      "last_modified_utc": "2026-11-29T09:50:08.000Z",
+      "etag": "\"1e0d99eea9554e19327b499d985962c4\"",
+      "sha256": "9e555f79ef5b42765b1f40b451595416dce133c7381f5818c184d568822f22ef",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Latest deployed report page candidate; includes user_nickname title."
+    },
+    {
+      "path": "quiz3/index.html",
+      "size_bytes": 251976,
+      "last_modified_utc": "2026-11-16T06:54:25.000Z",
+      "etag": "\"715bfb852ed364e3e0692720a8a7b3fb\"",
+      "sha256": "4e929ece075b22c2ecd836fc64fce761baf76e85abd027530712518665def6a9",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Older quiz frontend (2026-11-16); API-backed, no user_nickname."
+    },
+    {
+      "path": "rep-t1/Rep.html",
+      "size_bytes": 103504,
+      "last_modified_utc": "2026-11-29T08:17:20.000Z",
+      "etag": "\"406d6b33af0a07e0a140a9591b59aedd\"",
+      "sha256": "fd1d83ca88728bab411524da6c4e260920528c2a2cbfb595dab1724775a5e8e9",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Report variant (2026-11-29 08:17 UTC)."
+    },
+    {
+      "path": "rep-t1/Report_1129.html",
+      "size_bytes": 102993,
+      "last_modified_utc": "2026-11-29T08:17:20.000Z",
+      "etag": "\"5586d82de3997addd06b34e7d337a94f\"",
+      "sha256": "03fd08a947dc7179060e4b0d1b8be0ad6615faf0239a0a4f40c77097d624557e",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Report variant; identical hash to report-1129/Report_1129.html."
+    },
+    {
+      "path": "report-1129/Report_1129.html",
+      "size_bytes": 102993,
+      "last_modified_utc": "2026-11-29T07:43:11.000Z",
+      "etag": "\"5586d82de3997addd06b34e7d337a94f\"",
+      "sha256": "03fd08a947dc7179060e4b0d1b8be0ad6615faf0239a0a4f40c77097d624557e",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Report variant; identical hash to rep-t1/Report_1129.html."
+    },
+    {
+      "path": "text1/index.html",
+      "size_bytes": 225919,
+      "last_modified_utc": "2026-10-23T07:40:03.000Z",
+      "etag": "\"75a6431c65dda1de89dcd4e52de8ccd2\"",
+      "sha256": "c79ea42a1400aa038b38f42cab0a9e44017358fadb1420119118b0d0174b51be",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Older quiz frontend (2026-10-23); no /quiz API references."
+    },
+    {
+      "path": "text1/index.zip",
+      "size_bytes": 53319,
+      "last_modified_utc": "2026-10-23T07:40:03.000Z",
+      "etag": "\"ff952846d98b0334c43787ac2007e07d\"",
+      "sha256": null,
+      "verification_status": "NOT_DOWNLOADED",
+      "notes": "Not downloaded/audited (CloudBase auth asset or archive)."
+    },
+    {
+      "path": "text2/index.html",
+      "size_bytes": 64619,
+      "last_modified_utc": "2026-11-02T14:59:19.000Z",
+      "etag": "\"2174eebe2251e7fbcd052a1f7110ee17\"",
+      "sha256": "b5aadfbb3aad98a6bbcf43f679c7898acfe88eb58a406d9ad6a51766022edf78",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "CloudBase sign-in page, not quiz frontend."
+    },
+    {
+      "path": "text2/index.zip",
+      "size_bytes": 28663,
+      "last_modified_utc": "2026-11-02T14:59:19.000Z",
+      "etag": "\"fc08561007595dcc41e4b196719dc7ba\"",
+      "sha256": null,
+      "verification_status": "NOT_DOWNLOADED",
+      "notes": "Not downloaded/audited (CloudBase auth asset or archive)."
+    },
+    {
+      "path": "text4/4.zip",
+      "size_bytes": 53634,
+      "last_modified_utc": "2026-11-04T06:59:57.000Z",
+      "etag": "\"8858be4bb1106864c979a79c8da6f862\"",
+      "sha256": null,
+      "verification_status": "NOT_DOWNLOADED",
+      "notes": "Not downloaded/audited (CloudBase auth asset or archive)."
+    },
+    {
+      "path": "text4/index.html",
+      "size_bytes": 226456,
+      "last_modified_utc": "2026-11-04T06:59:57.000Z",
+      "etag": "\"83e05d7fd6bb69d6e346e7b03a450231\"",
+      "sha256": "cb79cec7d9e1b9b80ec459f78fce9f503d3fa01703a42883f79ec77f18328025",
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT",
+      "notes": "Older quiz frontend (2026-11-04); no /quiz API references."
+    }
+  ],
+  "functions": [
+    {
+      "name": "quiz-api",
+      "function_id": "lam-pm08satn",
+      "runtime": "Nodejs20.19",
+      "type": "HTTP",
+      "status": "Active",
+      "timeout_seconds": 10,
+      "memory_mb": 256,
+      "port": 9000,
+      "code_size_bytes": 9601,
+      "install_dependency": true,
+      "description": "Hello World",
+      "add_time": "2026-11-16 11:23:17",
+      "mod_time": "2026-12-08 13:42:26",
+      "env_var_names": [
+        "CLOUDBASE_APIKEY",
+        "CLOUDBASE_APIKEY_ID",
+        "QUIZ_SCHEMA",
+        "QUIZ_TABLE",
+        "TCB_ENV_ID"
+      ],
+      "env_var_values_redacted": true,
+      "source_files": [
+        {
+          "path": ".vscode/settings.json",
+          "size_bytes": 392,
+          "sha256": "bb28e4993727478f2860a0a250d8f530f7b06dbd55b3b377d367e0e957211001"
+        },
+        {
+          "path": "README_cn.md",
+          "size_bytes": 1991,
+          "sha256": "9665327ecde674dbbf491e593cfa07f4d2e77a0cab17871f2efb1fb97e425387"
+        },
+        {
+          "path": "README_en.md",
+          "size_bytes": 2039,
+          "sha256": "ac0811a8142015af8ef96c83c606cf104969ad78c0b748029b12d0c44344107f"
+        },
+        {
+          "path": "cloudbase-template.en.json",
+          "size_bytes": 1954,
+          "sha256": "865ef1ee186b1f822cecc3b3f43742eff51b23a6d25cf14212dc7a90390a0418"
+        },
+        {
+          "path": "cloudbase-template.json",
+          "size_bytes": 1735,
+          "sha256": "a6aee32f8d7aab6a57502a033ebb477010fb265b1b5ad8b66940dcf0fca9d155"
+        },
+        {
+          "path": "cloudbaserc.json",
+          "size_bytes": 259,
+          "sha256": "2a8a5245f58724b67d94612ba769e5a0a17482d51e0f0c63da1f91f516f78cf6"
+        },
+        {
+          "path": "index.js",
+          "size_bytes": 14863,
+          "sha256": "95008ed1c7425b676198e65f7e08784244f39ca90e13017bd32f4d92d0e63803"
+        },
+        {
+          "path": "package.json",
+          "size_bytes": 293,
+          "sha256": "165f38d2fbc811af92c05c8c584ca3e31627b99fdb09e6eb1b5a6312581aa621"
+        },
+        {
+          "path": "scf_bootstrap",
+          "size_bytes": 197,
+          "sha256": "64b7fb3c1d39b81f002a7b423cb980a53fda227438cea9fd291c08759e36605d"
+        }
+      ],
+      "verification_status": "VERIFIED_FROM_DEPLOYMENT"
+    },
+    {
+      "name": "wechat_gateway",
+      "function_id": "lam-72vm9gff",
+      "runtime": "Nodejs20.19",
+      "type": "Event",
+      "status": "Active",
+      "add_time": "2026-12-05 17:43:49",
+      "mod_time": "2026-12-08 13:42:26",
+      "source_files": [
+        {
+          "path": "index.js",
+          "size_bytes": 10091,
+          "sha256": "1f1c6f3ebeba7f9a1d7ba8cb405d7dfd5a05b148d82160d82ebbffb8310b8e12"
+        },
+        {
+          "path": "lib/bilibili.js",
+          "size_bytes": 1008,
+          "sha256": "ad76ec91b9098c07ccceec679a8a25995c85942baf93aa9a48f972796d9fd18b"
+        },
+        {
+          "path": "lib/db.js",
+          "size_bytes": 3012,
+          "sha256": "00278b656dbc264a8e44980022c002ce30c87eb4f0d4b8809881a63ba9eac245"
+        },
+        {
+          "path": "lib/wechat.js",
+          "size_bytes": 2442,
+          "sha256": "03f4ca7f93e1138c9bd12a14bb001eaa6574d1f0964e0fa9a75f1479e1fdb502"
+        },
+        {
+          "path": "package.json",
+          "size_bytes": 297,
+          "sha256": "04094965e2199cedc6a7ec53b1f3996e4894795a7f0befd3a8adb343c4e0258d"
+        }
+      ],
+      "verification_status": "DOWNLOADED_NOT_AUDITED",
+      "notes": "Out of V1 quiz scope; no references to quiz_kv/quiz-api/quiz found in downloaded source."
+    }
+  ],
+  "routes": {
+    "domain": "jealous-mockingbird-d5bne38576d9-1515092565.ap-shanghai.app.tcloudbase.com",
+    "domain_type": "HTTPSERVICE",
+    "access_type": "DIRECT",
+    "protocol": "HTTP_AND_HTTPS",
+    "is_default": true,
+    "enable": true,
+    "status": "SUCCESS",
+    "routes": [
+      {
+        "path": "/healthz",
+        "upstream_type": "SCF",
+        "upstream_name": "wechat_gateway",
+        "enable": true,
+        "enable_safe_domain": true,
+        "enable_auth": false,
+        "enable_path_transmission": true
+      },
+      {
+        "path": "/quiz",
+        "upstream_type": "WEB_SCF",
+        "upstream_name": "quiz-api",
+        "upstream_version": "$DEFAULT",
+        "enable": true,
+        "enable_safe_domain": true,
+        "enable_auth": false,
+        "enable_path_transmission": true
+      },
+      {
+        "path": "/wechat",
+        "upstream_type": "SCF",
+        "upstream_name": "wechat_gateway",
+        "enable": true,
+        "enable_safe_domain": true,
+        "enable_auth": false,
+        "enable_path_transmission": true
+      },
+      {
+        "path": "/worker",
+        "upstream_type": "SCF",
+        "upstream_name": "wechat_gateway",
+        "enable": true,
+        "enable_safe_domain": true,
+        "enable_auth": false,
+        "enable_path_transmission": true
+      }
+    ]
+  },
+  "cors": {
+    "configured_domains": [
+      "weda.cloud.tencent.com",
+      "tcb.cloud.tencent.com",
+      "weda.cloud.tencent.cn",
+      "tcb.cloud.tencent.cn",
+      "weda.cloud.tencent.com.cn",
+      "tcb.cloud.tencent.com.cn",
+      "*.preview.cloudbase.net",
+      "*.webapps.tcloudbase.com",
+      "docs.cloudbase.net",
+      "tcb.tencentcloud.com"
+    ],
+    "observed": {
+      "get_quiz_health_with_hosting_origin": "HTTP 200; no Access-Control-Allow-Origin header observed",
+      "options_quiz_progress_with_hosting_origin": "HTTP 404 JSON not_found from function; no Access-Control-Allow-Origin header observed",
+      "note": "CORS is not verified as enabled for the quiz frontend origin; gateway probes did not return ACAO headers."
+    }
+  },
+  "database": {
+    "engine": "PostgreSQL",
+    "schema": "public",
+    "tables": [
+      {
+        "name": "quiz_kv",
+        "columns": [
+          {
+            "name": "kv_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "kv_value",
+            "type": "jsonb",
+            "nullable": true,
+            "default": "'{}'::jsonb"
+          },
+          {
+            "name": "revision",
+            "type": "bigint",
+            "nullable": true,
+            "default": "0"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": "now()"
+          },
+          {
+            "name": "user_nickname",
+            "type": "text",
+            "nullable": true,
+            "default": "'????'::text"
+          }
+        ],
+        "primary_key": [
+          "kv_key"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX quiz_kv_pkey ON public.quiz_kv USING btree (kv_key)"
+        ],
+        "constraints": [
+          "PRIMARY KEY (kv_key)"
+        ],
+        "row_count": 4,
+        "aggregate_checks": {
+          "valid_key_format_rows": 4,
+          "rows_with_nickname": 4,
+          "key_format_regex": "^quiz:progress:[0-9a-f]{64}$"
+        },
+        "table_size": "24 kB",
+        "total_relation_size": "688 kB",
+        "verification_status": "VERIFIED_FROM_DEPLOYMENT_READ_ONLY"
+      },
+      {
+        "name": "quiz_kv_copy",
+        "columns": [
+          {
+            "name": "kv_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "kv_value",
+            "type": "jsonb",
+            "nullable": true,
+            "default": "'{}'::jsonb"
+          },
+          {
+            "name": "revision",
+            "type": "bigint",
+            "nullable": true,
+            "default": "0"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": "now()"
+          }
+        ],
+        "row_count": 2,
+        "notes": "Lacks user_nickname column; likely a copy/legacy table. Not used by quiz-api source.",
+        "verification_status": "VERIFIED_FROM_DEPLOYMENT_READ_ONLY"
+      },
+      {
+        "name": "wechat_jobs",
+        "row_count": 13,
+        "notes": "Out of V1 quiz scope; associated with wechat_gateway.",
+        "verification_status": "VERIFIED_FROM_DEPLOYMENT_READ_ONLY"
+      },
+      {
+        "name": "wechat_state",
+        "row_count": 1,
+        "notes": "Out of V1 quiz scope; associated with wechat_gateway.",
+        "verification_status": "VERIFIED_FROM_DEPLOYMENT_READ_ONLY"
+      }
+    ],
+    "system_tables_present": [
+      "geography_columns",
+      "geometry_columns",
+      "spatial_ref_sys"
+    ],
+    "database_backup": {
+      "status": "PENDING_BLOCKED",
+      "reason": "No pg_dump/psql or safe encrypted export path available; tcb db execute only provides SQL query API. Exporting raw quiz_kv rows would expose user progress/nickname/token hashes, which is prohibited by the task safety rules. No writes were attempted.",
+      "restore_verification": "NOT_VERIFIED",
+      "row_count_evidence": "Authorized aggregate SELECT count(*) FROM public.quiz_kv = 4"
+    }
+  },
+  "question_bank": {
+    "source": "nov29/index.html",
+    "count": 794,
+    "unique_qid": 794,
+    "duplicate_qids": 0,
+    "unique_words": 150,
+    "min_questions_per_word": 1,
+    "max_questions_per_word": 40,
+    "options_per_question": 4,
+    "all_questions_have_4_options": true,
+    "answer_in_options": 794,
+    "options_unique": 794,
+    "qid_format_valid": 794,
+    "missing_fields": {},
+    "report_page_bank": {
+      "count": 794,
+      "unique_qid": 794,
+      "fields": [
+        "qid",
+        "word",
+        "sentence",
+        "source",
+        "answer"
+      ],
+      "note": "Report page embeds the same-size bank without options/modern fields."
+    }
+  },
+  "algorithm": {
+    "total_per_session": 20,
+    "weight_formula": "w = min(6, 2^wrong); w = max(0.5, w * 0.75^streak); return clamp(w, 0.5, 6)",
+    "weight_range": [
+      0.5,
+      6
+    ],
+    "initial_weight": 1,
+    "previous_round_exclusion": "progress.last (last 20 qids) excluded from pool; if pool.length < 20 fallback to full QUESTIONS",
+    "per_word_cap": 2,
+    "per_word_fallback": "if no eligible remaining question under cap, use remaining",
+    "selection": "weighted random without replacement",
+    "answer_exposure": "QUESTIONS embedded in index.html includes answer and options; client computes chosen===q.answer; modern field may contain answer; report.html also embeds answer for all 794 questions."
+  },
+  "api_contract": {
+    "base_url": "https://jealous-mockingbird-d5bne38576d9-1515092565.ap-shanghai.app.tcloudbase.com/quiz",
+    "prefix_handling": "/quiz and /quiz/* stripped by function before routing",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/",
+        "read_only": true,
+        "purpose": "health check",
+        "response_fields": [
+          "ok",
+          "service",
+          "envConfigured",
+          "apiKeyConfigured",
+          "table",
+          "timestamp"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/progress?token=...",
+        "read_only": true,
+        "purpose": "read student progress",
+        "token_validation": "^[A-Za-z0-9_-]{8,128}$",
+        "key_derivation": "quiz:progress:<sha256(token)>",
+        "response_fields": [
+          "ok",
+          "revision",
+          "user_nickname",
+          "progress"
+        ],
+        "default_progress": {
+          "v": 1,
+          "rev": 0,
+          "sessions": 0,
+          "total": 0,
+          "correct": 0,
+          "last": [],
+          "q": {}
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/session?token=...&rev=...&r=qid:0/1,...",
+        "read_only": false,
+        "purpose": "write/merge 20-question session results (write endpoint despite GET)",
+        "validation": "token regex; r non-empty comma-separated qid:result; exactly 20 results; qid regex ^[A-Za-z0-9_-]{1,64}$; result 0 or 1; no duplicate qid in request",
+        "response_fields": [
+          "ok",
+          "revision",
+          "previousRevision",
+          "received",
+          "user_nickname",
+          "progress"
+        ],
+        "revision_behavior": "rev is parsed and echoed as previousRevision only; not used for concurrency control",
+        "concurrency": "read-modify-write without transaction/lock/optimistic concurrency; last-write-wins; source comment explicitly ignores two-device simultaneous submission",
+        "duplicate_submission": "duplicate qid within one request rejected; repeated identical session requests are not idempotent and increment counters again",
+        "nickname_handling": "API never accepts nickname writes; saveSession preserves existing user_nickname; DB default is '????'; frontend displays user_nickname from /progress",
+        "cors": "no CORS headers in function code; gateway probes returned no ACAO header; OPTIONS /quiz/progress returned 404 JSON from function",
+        "retry_behavior": "frontend shows warning and manual '????' button on failure; no automatic retry"
+      }
+    ]
+  },
+  "backup": {
+    "source_backup": {
+      "location": "C:\\Users\\jeffi\\Documents\\wenyan-gate0-backup\\20261225T122303Z",
+      "archive_file": "C:\\Users\\jeffi\\Documents\\wenyan-gate0-backup\\20261225T122303Z\\gate0-source-backup.zip.enc",
+      "archive_size_bytes": 538848,
+      "archive_sha256": "168a4c2204078a6d446c9b193242cdb6738a3baadff7191f30b349745b3f4eb2",
+      "key_file": "C:\\Users\\jeffi\\Documents\\wenyan-gate0-backup\\20261225T122303Z\\gate0-source-backup.key.dpapi",
+      "key_protection": "Windows DPAPI CurrentUser",
+      "manifest_file": "C:\\Users\\jeffi\\Documents\\wenyan-gate0-backup\\20261225T122303Z\\manifest-sha256.txt",
+      "manifest_entries": 41,
+      "roundtrip_verified": true,
+      "recovery_limitations": "Requires the same Windows user profile/DPAPI context to unwrap the key file; no password recovery if the profile or key file is lost; archive contains source and sanitized metadata only, no database dump."
+    },
+    "database_backup": {
+      "status": "PENDING_BLOCKED",
+      "reason": "No pg_dump/psql or safe encrypted export path available; tcb db execute only provides SQL query API. Exporting raw quiz_kv rows would expose user progress/nickname/token hashes, which is prohibited by the task safety rules. No writes were attempted.",
+      "restore_verification": "NOT_VERIFIED",
+      "row_count_evidence": "Authorized aggregate SELECT count(*) FROM public.quiz_kv = 4"
+    }
+  },
+  "risks": [
+    "Data consistency: quiz_kv_copy (2 rows, no user_nickname) exists alongside quiz_kv (4 rows); migration must choose the authoritative table and reconcile stale copies.",
+    "Session idempotency: /session is a GET write endpoint with no session id/idempotency key; retries after a lost response can double-count sessions/total/correct.",
+    "Concurrent updates: read-modify-write without transaction or optimistic locking; rev is ignored; simultaneous devices can overwrite each other.",
+    "Cross-account migration: token mapping is quiz:progress:<sha256(token)>; moving accounts must preserve key derivation and user_nickname; no raw tokens are stored.",
+    "Answer exposure: all 794 answers and options are embedded in index.html and answers are embedded in report.html; client-side scoring can be inspected/tampered.",
+    "Document size limits: index.html is ~252 KB with the full 794-question bank inline; report.html is ~128 KB; future bank growth increases page size and load time.",
+    "CORS: gateway probes did not return Access-Control-Allow-Origin for the hosting origin; cross-origin frontend calls may fail unless gateway CORS is configured/verified.",
+    "Database backup: no safe encrypted PostgreSQL export path was available; raw user records must not be exported without an approved encrypted workflow.",
+    "Production version ambiguity: root hosting returns 404; nov29 is inferred as latest V1 from deployment timestamp and feature superset, while build-1129 and older variants remain deployed and accessible.",
+    "Error handling: quiz-api 500 responses include err.message, which may expose internal database error details."
+  ],
+  "missing_artifacts_and_next_actions": [
+    "Obtain explicit confirmation that nov29/index.html + nov29/report.html are the production V1 pages (or provide the canonical production URL).",
+    "Provide an authorized encrypted PostgreSQL export path (e.g., pg_dump with encrypted storage) or explicitly accept a documented safe alternative; then verify backup integrity and restore into an isolated test database.",
+    "Verify gateway CORS configuration for the actual frontend origin, or document that same-origin/proxy access is used.",
+    "Decide whether quiz_kv_copy and wechat_* tables are in scope for V2 migration; archive or exclude them explicitly.",
+    "Review answer-exposure and client-side scoring design before V2; consider server-side answer validation if tamper resistance is required.",
+    "Audit wechat_gateway separately if it is part of the V2 scope (downloaded but not deeply audited in Gate 0)."
+  ],
+  "acceptance_checklist": [
+    {
+      "item": "Repository branch/HEAD and working tree recorded",
+      "status": "PASS",
+      "evidence": "main @ c6e1e40e3b16c776f8b512a36b1fd40628d08dde; clean working tree"
+    },
+    {
+      "item": "Actual production code identified",
+      "status": "PASS_WITH_CAVEAT",
+      "evidence": "nov29/index.html + nov29/report.html inferred latest V1 from deployment timestamps and user_nickname feature; root 404; no explicit production pointer"
+    },
+    {
+      "item": "Source audit complete",
+      "status": "PASS",
+      "evidence": "Question bank stats, adaptive algorithm, /progress and /session contracts, nickname/revision/concurrency/CORS/retry behavior, report.html dependencies audited"
+    },
+    {
+      "item": "Source backup verified",
+      "status": "PASS",
+      "evidence": "Encrypted archive 538,848 bytes SHA-256 168a4c22...; DPAPI key; decrypt roundtrip hash match; manifest 41 entries"
+    },
+    {
+      "item": "Database schema and aggregate row count verified",
+      "status": "PASS",
+      "evidence": "public.quiz_kv 6 columns, PK kv_key, 4 rows; aggregate key format 4/4 valid; quiz_kv_copy 2 rows; wechat_jobs 13; wechat_state 1"
+    },
+    {
+      "item": "Authorized database backup verified",
+      "status": "BLOCKED",
+      "evidence": "No safe encrypted export path; raw user records prohibited; backup PENDING_BLOCKED"
+    },
+    {
+      "item": "Restore verification",
+      "status": "NOT_VERIFIED",
+      "evidence": "No database backup to restore; no isolated test database restore performed"
+    },
+    {
+      "item": "Gate 0 overall",
+      "status": "PARTIAL",
+      "evidence": "Source audit and source backup complete; database backup pending/blocked; production version inferred"
+    }
+  ],
+  "files_modified_by_task": [
+    "reports/gate0-audit.md",
+    "reports/gate0-inventory.json"
+  ]
+}
