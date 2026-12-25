@@ -1,1 +1,1 @@
-拉取 GitHub 最新代码，执行 delivery.zip 中的 Gate 1-PG 任务。只进行 PostgreSQL 数据结构和 API 设计，不修改数据库、不部署云函数、不影响 V1。完成后生成三个指定文件并推送 GitHub
+拉取 GitHub 最新代码，执行 Gate 2A 任务。使用 Copilot 提供的 Node.js 核心代码，从本地 V1 备份提取794题，完成题库校验和自适应算法对照测试。不得修改 V1、不得操作生产数据库或部署云函数。完成后生成报告并推送 GitHub
