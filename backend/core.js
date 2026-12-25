@@ -31,17 +31,20 @@ function weight(q, progress) {
   return Math.min(6, Math.max(0.5, Math.min(6, 2 ** wrong) * (0.75 ** streak)));
 }
 function pick(bank, progress=DEFAULT(), rng=Math.random) {
-  let pool = bank.filter(q => !(progress.last || []).includes(q.qid));
+  if (!Array.isArray(bank) || bank.length < 20) throw Error('bank_pool_too_small');
+  const last = Array.isArray(progress?.last) ? progress.last : [];
+  let pool = bank.filter(q => !last.includes(q.qid));
   if (pool.length < 20) pool = [...bank];
   const out=[], counts=new Map();
   while (out.length < 20) {
+    if (!pool.length) throw Error('bank_pool_too_small');
     let eligible=pool.filter(q => (counts.get(q.word)||0)<2);
     if (!eligible.length) eligible=pool;
     const weights=eligible.map(q => weight(q,progress));
     const total=weights.reduce((a,b)=>a+b,0);
     let roll=Math.min(0.9999999999999999,Math.max(0,Number(rng()))) * total;
     let chosen=eligible[eligible.length-1];
-    for(let i=0;i<eligible.length;i++){roll-=weights[i];if(roll<0){chosen=eligible[i];break;}}
+    for(let i=0;i<eligible.length;i++){roll-=weights[i];if(roll<=0){chosen=eligible[i];break;}}
     out.push(chosen); counts.set(chosen.word,(counts.get(chosen.word)||0)+1);
     pool=pool.filter(q=>q.qid!==chosen.qid);
   }
