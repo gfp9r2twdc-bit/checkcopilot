@@ -1,1 +1,1 @@
-拉取 GitHub 最新代码，读取 Gate0-delivery.zip 中的任务要求，执行 Gate 0。只允许审计、只读检查和安全备份，不得修改 CloudBase 生产环境。完成后将审计报告提交并推送到 GitHub。遇到缺少权限或无法安全备份的情况，记录问题，不要自行扩大权限或修改生产配置。
+拉取 GitHub 最新代码，执行 delivery.zip 中的 Gate 0.1 任务。只确认正式部署版本并备份 quiz_kv 数据库，不重复 Gate 0 审计。数据库备份使用本地普通 JSON，不加密，不上传 GitHub。完成后生成报告并推送
