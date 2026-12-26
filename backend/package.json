@@ -1,1 +1,13 @@
-{"name":"wenyan-quiz-api-v2","version":"0.3.0","private":true,"scripts":{"test":"node --test ../tests/*.test.js","start":"node index.js"},"dependencies":{"pg":"^8.13.0"},"engines":{"node":">=20"}}
+{
+  "name": "wenyan-quiz-api-v2",
+  "version": "0.4.0",
+  "private": true,
+  "description": "CloudBase V2 quiz API using service-role PostgreSQL RPC",
+  "scripts": {
+    "test": "node --test ../tests/*.test.js",
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

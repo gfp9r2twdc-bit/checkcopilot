@@ -1,8 +1,7 @@
 'use strict';
-// Gate 2B local-only reference implementation. DO NOT deploy without integration tests.
+// Gate 2C V2 HTTP adapter. Storage access goes through service-role-only
+// PostgreSQL RPC functions so each state change is one atomic transaction.
 const http=require('node:http');
-const crypto=require('node:crypto');
-const {Pool}=require('pg');
 const core=require('./core');
 const bank=require('./questions.json');
 core.validateBank(bank);
@@ -10,8 +9,7 @@ const digest=core.bankDigest(bank);
 if(digest!=='7ac8ab3e742fea73c8c50023ff5101c48d35baab0fa1700dd303671487cb4389') throw Error('bank_digest_mismatch');
 const BANK_VERSION='bank-'+digest.slice(0,16);
 const byId=new Map(bank.map(q=>[q.qid,q]));
-const pool=new Pool({connectionString:process.env.V2_DATABASE_URL,ssl:process.env.V2_PG_SSL==='true'?{rejectUnauthorized:true}:undefined,max:3});
-pool.on('error',e=>console.error('V2 idle client error',e.name));
+const RPC_TIMEOUT_MS=Number(process.env.V2_RPC_TIMEOUT_MS||8000);
 const errors={invalid_token:400,invalid_json:400,invalid_request:400,invalid_session_id:400,invalid_answers:400,invalid_answer_option:400,not_found:404,session_not_found:404,method_not_allowed:405,session_expired:409,session_bank_outdated:409,session_already_completed:409,revision_conflict:409,internal_error:500,unsupported_media_type:415,payload_too_large:413};
 const fail=(code,extra={})=>Object.assign(new Error(code),{code,...extra});
 function send(res,status,obj,extraHeaders={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, no-cache, must-revalidate','Pragma':'no-cache','X-Content-Type-Options':'nosniff',...extraHeaders});res.end(JSON.stringify(obj));}
@@ -26,66 +24,97 @@ async function body(req){
  try{const x=JSON.parse(Buffer.concat(chunks,bytes).toString('utf8'));if(!x||Array.isArray(x)||typeof x!=='object')throw Error();return x;}catch{throw fail('invalid_json');}
 }
 function fields(obj,allowed,required){if(Object.keys(obj).some(k=>!allowed.includes(k))||required.some(k=>!(k in obj)))throw fail('invalid_request');}
-async function transaction(fn){
- const c=await pool.connect();let destroy=false;
- try{await c.query('BEGIN');const result=await fn(c);await c.query('COMMIT');return result;}
- catch(e){try{await c.query('ROLLBACK');}catch{destroy=true;}throw e;}
- finally{c.release(destroy?true:undefined);}
+function rpcBase(){
+ const explicit=process.env.V2_RPC_BASE_URL;
+ if(explicit&&explicit.trim())return explicit.trim().replace(/\/+$/,'');
+ const envId=process.env.V2_ENV_ID||process.env.TCB_ENV_ID;
+ if(typeof envId==='string'&&/^[a-z0-9-]{4,64}$/i.test(envId))return `https://${envId}.api.tcloudbasegateway.com/v1/rdb/rest`;
+ throw Error('rpc_base_missing');
+}
+async function rpc(name,args){
+ const key=process.env.V2_API_KEY;
+ if(typeof key!=='string'||key.length<20)throw Error('rpc_key_missing');
+ let res;
+ try{
+  res=await fetch(rpcBase()+'/rpc/'+encodeURIComponent(name),{
+   method:'POST',
+   headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','Accept':'application/json'},
+   body:JSON.stringify(args),
+   signal:AbortSignal.timeout(RPC_TIMEOUT_MS),
+  });
+ }catch(e){console.error('V2 RPC transport failure',name,e&&e.name?e.name:'Error');throw fail('internal_error');}
+ let text='';
+ try{text=await res.text();}catch(e){console.error('V2 RPC read failure',name,e&&e.name?e.name:'Error');throw fail('internal_error');}
+ if(!res.ok){
+  let msg='';try{const j=JSON.parse(text);if(j&&typeof j.message==='string')msg=j.message.slice(0,160);}catch{}
+  console.error('V2 RPC http failure',name,res.status,msg);
+  throw fail('internal_error');
+ }
+ let data;try{data=JSON.parse(text);}catch{console.error('V2 RPC invalid json',name);throw fail('internal_error');}
+ if(!data||typeof data!=='object'||Array.isArray(data)){console.error('V2 RPC unexpected payload',name);throw fail('internal_error');}
+ return data;
+}
+function envelopeError(env){
+ if(!env||env.outcome!=='error'||typeof env.code!=='string'||!Object.hasOwn(errors,env.code))throw Error('unexpected_rpc_error');
+ const extra={};
+ if(env.code==='revision_conflict')extra.currentRevision=Number(env.currentRevision);
+ return fail(env.code,extra);
 }
 const publicQuestion=q=>({qid:q.qid,word:q.word,sentence:q.sentence,source:q.source,options:q.options,answer:q.answer,modern:q.modern});
-function checkAnswerShape(issuedIds,answers){
- if(!Array.isArray(answers)||answers.length!==20||issuedIds.length!==20)throw fail('invalid_answers');
- return answers.map((a,i)=>{
-  if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).sort().join(',')!=='qid,selected'||a.qid!==issuedIds[i])throw fail('invalid_answers');
-  return a;
- });
+function pregrade(answers){
+ if(!Array.isArray(answers)||answers.length!==20)return {error:'invalid_answers'};
+ const graded=[];
+ for(const a of answers){
+  if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).sort().join(',')!=='qid,selected')return {error:'invalid_answers'};
+  const q=typeof a.qid==='string'?byId.get(a.qid):undefined;
+  if(!q||typeof a.selected!=='string'||!q.options.includes(a.selected))return {error:'invalid_answer_option'};
+  graded.push({qid:a.qid,selected:a.selected,correct:a.selected===q.answer});
+ }
+ return {graded};
 }
-function sameStoredAnswers(answers,stored){return Array.isArray(stored)&&stored.length===answers.length&&answers.every((a,i)=>{const b=stored[i];return !!b&&typeof a.selected==='string'&&a.qid===b.qid&&a.selected===b.selected;});}
-async function start(input){fields(input,['token','sessionId'],['token']);const key=parseToken(input.token);if(input.sessionId!==undefined)idCheck(input.sessionId);
- return transaction(async c=>{
-  await c.query('INSERT INTO public.quiz_kv_v2(user_key) VALUES($1) ON CONFLICT DO NOTHING',[key]);
-  const u=(await c.query('SELECT progress,revision,user_nickname FROM public.quiz_kv_v2 WHERE user_key=$1 FOR UPDATE',[key])).rows[0];
-  let s;
-  if(input.sessionId!==undefined){
-   s=(await c.query('SELECT *, (expires_at<=now()) AS is_expired FROM public.quiz_sessions_v2 WHERE user_key=$1 AND session_id=$2 FOR UPDATE',[key,input.sessionId])).rows[0];
-   if(!s)throw fail('session_not_found');
-   if(s.status==='completed')throw fail('session_already_completed');
-   if(s.status==='expired'||(s.status==='issued'&&s.is_expired)){
-    if(s.status==='issued'){const exp=await c.query("UPDATE public.quiz_sessions_v2 SET status='expired' WHERE session_id=$1 AND user_key=$2 AND status='issued'",[s.session_id,key]);if(exp.rowCount!==1)throw Error('session_expire_failure');}
-    return {__error:'session_expired'};
-   }
-   if(s.bank_version!==BANK_VERSION)throw fail('session_bank_outdated');
-  }else{
-   await c.query("UPDATE public.quiz_sessions_v2 SET status='expired' WHERE user_key=$1 AND status='issued' AND expires_at<=now()",[key]);
-   s=(await c.query("SELECT * FROM public.quiz_sessions_v2 WHERE user_key=$1 AND status='issued' FOR UPDATE",[key])).rows[0];
-   if(s&&s.bank_version!==BANK_VERSION){await c.query("UPDATE public.quiz_sessions_v2 SET status='expired' WHERE session_id=$1 AND user_key=$2 AND status='issued'",[s.session_id,key]);s=null;}
+function mapQuestions(ids){
+ if(!Array.isArray(ids)||ids.length!==20)throw Error('invalid_rpc_question_ids');
+ const out=ids.map(id=>{const q=typeof id==='string'?byId.get(id):undefined;if(!q)throw Error('unknown_rpc_question_id');return publicQuestion(q);});
+ if(new Set(out.map(q=>q.qid)).size!==20)throw Error('duplicate_rpc_question_id');
+ return out;
+}
+async function start(input){
+ fields(input,['token','sessionId'],['token']);
+ const key=parseToken(input.token);
+ if(input.sessionId!==undefined)idCheck(input.sessionId);
+ let questionIds=null;
+ for(let attempt=0;attempt<2;attempt++){
+  const env=await rpc('quiz_v2_start',{p_user_key:key,p_session_id:input.sessionId??null,p_bank_version:BANK_VERSION,p_question_ids:questionIds});
+  if(env.outcome==='error')throw envelopeError(env);
+  if(env.outcome==='need_questions'){
+   if(input.sessionId!==undefined)throw Error('unexpected_need_questions');
+   questionIds=core.pick(bank,env.progress||core.DEFAULT()).map(q=>q.qid);
+   if(new Set(questionIds).size!==20)throw Error('pick_not_unique');
+   continue;
   }
-  const resumed=!!s;
-  if(!s){const ids=core.pick(bank,u.progress).map(q=>q.qid),sid=crypto.randomUUID();s=(await c.query("INSERT INTO public.quiz_sessions_v2(session_id,user_key,status,question_ids,bank_version,expires_at) VALUES($1,$2,'issued',$3,$4,now()+interval '7 days') RETURNING *",[sid,key,ids,BANK_VERSION])).rows[0];}
-  return {ok:true,sessionId:s.session_id,bankVersion:BANK_VERSION,revision:Number(u.revision),resumed,expiresAt:s.expires_at,userNickname:u.user_nickname||'',progress:u.progress,questions:s.question_ids.map(id=>publicQuestion(byId.get(id)))};
- });}
-async function complete(input){fields(input,['token','sessionId','revision','answers'],['token','sessionId','revision','answers']);const key=parseToken(input.token);idCheck(input.sessionId);if(!Number.isSafeInteger(input.revision)||input.revision<0)throw fail('invalid_request');
- return transaction(async c=>{
-  const u=(await c.query('SELECT progress,revision,user_nickname FROM public.quiz_kv_v2 WHERE user_key=$1 FOR UPDATE',[key])).rows[0];if(!u)throw fail('session_not_found');
-  const s=(await c.query('SELECT *, (expires_at<=now()) AS is_expired FROM public.quiz_sessions_v2 WHERE user_key=$1 AND session_id=$2 FOR UPDATE',[key,input.sessionId])).rows[0];if(!s)throw fail('session_not_found');
-  const submitted=checkAnswerShape(s.question_ids,input.answers);
-  if(s.status==='completed'){
-   if(!sameStoredAnswers(submitted,s.answers))throw fail('session_already_completed');
-   return {ok:true,sessionId:s.session_id,bankVersion:s.bank_version,revision:Number(u.revision),previousRevision:Number(u.revision),idempotentReplay:true,completedAt:s.completed_at,userNickname:u.user_nickname||'',summary:s.summary,progress:u.progress};
-  }
-  let graded;try{graded=core.grade(byId,s.question_ids,submitted);}catch(e){throw fail(e.message==='invalid_answer_option'?'invalid_answer_option':'invalid_answers');}
-  if(s.status==='expired'||(s.status==='issued'&&s.is_expired)){
-   if(s.status==='issued'){const exp=await c.query("UPDATE public.quiz_sessions_v2 SET status='expired' WHERE session_id=$1 AND user_key=$2 AND status='issued'",[s.session_id,key]);if(exp.rowCount!==1)throw Error('session_expire_failure');}
-   return {__error:'session_expired'};
-  }
-  if(s.bank_version!==BANK_VERSION)throw fail('session_bank_outdated');
-  if(Number(u.revision)!==input.revision)throw fail('revision_conflict',{currentRevision:Number(u.revision)});
-  const out=core.merge(u.progress,graded,Number(u.revision));
-  const a=await c.query('UPDATE public.quiz_kv_v2 SET progress=$1,revision=$2,updated_at=now() WHERE user_key=$3 AND revision=$4',[out.progress,out.progress.rev,key,u.revision]);if(a.rowCount!==1)throw Error('cas_failure');
-  const b=await c.query("UPDATE public.quiz_sessions_v2 SET status='completed',completed_at=now(),answers=$1,summary=$2 WHERE session_id=$3 AND user_key=$4 AND status='issued' RETURNING completed_at",[JSON.stringify(graded),JSON.stringify(out.summary),s.session_id,key]);if(b.rowCount!==1)throw Error('session_update_failure');
-  return {ok:true,sessionId:s.session_id,bankVersion:BANK_VERSION,revision:out.progress.rev,previousRevision:Number(u.revision),idempotentReplay:false,completedAt:b.rows[0].completed_at,userNickname:u.user_nickname||'',summary:out.summary,progress:out.progress};
- });}
-async function progress(token,report){const key=parseToken(token);const r=(await pool.query('SELECT progress,revision,user_nickname FROM public.quiz_kv_v2 WHERE user_key=$1',[key])).rows[0];const result={ok:true,bankVersion:BANK_VERSION,revision:r?Number(r.revision):0,userNickname:r?.user_nickname||'',progress:r?.progress||core.DEFAULT()};if(report){result.totalQuestions=bank.length;result.questions=bank.map(q=>({qid:q.qid,word:q.word,sentence:q.sentence,source:q.source}));}return result;}
+  if(env.outcome!=='ok')throw Error('unexpected_rpc_outcome');
+  return {ok:true,sessionId:env.sessionId,bankVersion:env.bankVersion||BANK_VERSION,revision:Number(env.revision),resumed:!!env.resumed,expiresAt:env.expiresAt,userNickname:env.userNickname||'',progress:env.progress,questions:mapQuestions(env.questionIds)};
+ }
+ throw Error('start_retry_exhausted');
+}
+async function complete(input){
+ fields(input,['token','sessionId','revision','answers'],['token','sessionId','revision','answers']);
+ const key=parseToken(input.token);idCheck(input.sessionId);
+ if(!Number.isSafeInteger(input.revision)||input.revision<0)throw fail('invalid_request');
+ const pre=pregrade(input.answers);
+ const env=await rpc('quiz_v2_complete',{p_user_key:key,p_session_id:input.sessionId,p_bank_version:BANK_VERSION,p_revision:input.revision,p_answers:input.answers,p_graded:pre.graded??null,p_grade_error:pre.error??null});
+ if(env.outcome==='error')throw envelopeError(env);
+ if(env.outcome!=='ok')throw Error('unexpected_rpc_outcome');
+ return {ok:true,sessionId:env.sessionId,bankVersion:env.bankVersion||BANK_VERSION,revision:Number(env.revision),previousRevision:Number(env.previousRevision),idempotentReplay:!!env.idempotentReplay,completedAt:env.completedAt,userNickname:env.userNickname||'',summary:env.summary,progress:env.progress};
+}
+async function progress(token,report){
+ const key=parseToken(token);
+ const env=await rpc('quiz_v2_progress',{p_user_key:key});
+ if(env.outcome!=='ok')throw Error('unexpected_rpc_outcome');
+ const result={ok:true,bankVersion:BANK_VERSION,revision:Number(env.revision),userNickname:env.userNickname||'',progress:env.progress||core.DEFAULT()};
+ if(report){result.totalQuestions=bank.length;result.questions=bank.map(q=>({qid:q.qid,word:q.word,sentence:q.sentence,source:q.source}));}
+ return result;
+}
 async function handler(req,res){try{
  const url=new URL(req.url||'/','http://localhost');
  if(!url.pathname.startsWith('/quiz-v2/'))return send(res,404,{ok:false,error:'not_found'});
@@ -99,9 +128,8 @@ async function handler(req,res){try{
  else if(path==='/session/complete')result=await complete(await body(req));
  else if(path==='/progress')result=await progress(url.searchParams.get('token'),false);
  else result=await progress(url.searchParams.get('token'),true);
- if(result&&result.__error)return send(res,409,{ok:false,error:result.__error});
  return send(res,200,result);
- }catch(e){const code=e&&typeof e.code==='string'&&errors[e.code]?e.code:'internal_error';if(code==='internal_error')console.error('V2 internal error',e&&e.name?e.name:'Error');const payload={ok:false,error:code};if(code==='revision_conflict')payload.currentRevision=e.currentRevision;return send(res,errors[code],payload);}}
-async function close(){await pool.end();}
+ }catch(e){const code=e&&typeof e.code==='string'&&Object.hasOwn(errors,e.code)?e.code:'internal_error';if(code==='internal_error')console.error('V2 internal error',e&&e.name?e.name:'Error');const payload={ok:false,error:code};if(code==='revision_conflict')payload.currentRevision=e.currentRevision;return send(res,errors[code],payload);}}
+async function close(){}
 if(require.main===module)http.createServer(handler).listen(Number(process.env.PORT||9000));
 module.exports={handler,start,complete,progress,close};

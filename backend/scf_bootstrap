@@ -1,0 +1,4 @@
+#!/bin/bash
+# CloudBase HTTP function bootstrap: start the V2 Node.js HTTP server on port 9000.
+set -e
+exec node index.js
