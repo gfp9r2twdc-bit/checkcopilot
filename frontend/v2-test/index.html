@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文言实词四选一 · 随堂测验</title>
+<style>
+  :root{
+    --paper:#f5efe0; --paper2:#efe6cf; --ink:#2c2416; --ink2:#5a4a32;
+    --gold:#b8860b; --vermilion:#b03a2e; --green:#2e7d4f; --red:#c0392b;
+    --card:#fdfaf2; --line:#d9c9a3;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"KaiTi","STKaiti","Kaiti SC","Songti SC","SimSun",serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(184,134,11,.08), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(176,58,46,.06), transparent 40%),
+      var(--paper);
+    color:var(--ink); min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  .wrap{width:100%; max-width:760px;}
+  .topbar{
+    display:flex; justify-content:space-between; align-items:center;
+    color:var(--ink2); font-size:15px; margin-bottom:18px; letter-spacing:1px;
+  }
+  .progress{flex:1; height:6px; background:var(--paper2); border-radius:3px; margin:0 18px; overflow:hidden;}
+  .progress > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--vermilion)); transition:width .4s;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:46px 40px 38px; box-shadow:0 10px 30px rgba(60,40,10,.12);
+    position:relative;
+  }
+  .card::before{
+    content:""; position:absolute; top:14px; right:18px;
+    font-size:13px; color:var(--gold); letter-spacing:4px; opacity:.6;
+  }
+  .word-badge{
+    display:inline-block; font-size:14px; color:var(--vermilion);
+    border:1px solid var(--vermilion); border-radius:4px;
+    padding:2px 10px; margin-bottom:22px; letter-spacing:2px;
+  }
+  .sentence{
+    font-size:28px; line-height:1.9; text-align:center; color:var(--ink);
+    margin-bottom:18px; min-height:80px;
+  }
+  .sentence .hl{
+    color:var(--vermilion); font-weight:bold; font-size:1.15em;
+    border-bottom:2px solid var(--gold); padding:0 2px;
+  }
+  .source{
+    text-align:center; color:var(--ink2); font-size:14px;
+    margin-bottom:30px; letter-spacing:1px;
+  }
+  .source::before{content:"—— "; color:var(--gold);}
+.source.modern{color:var(--green);font-weight:bold;font-size:18px;line-height:1.8;}
+.source.modern::before{content:"";}
+  .source.modern .modern-answer{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}
+  .opts{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .opt{
+    font-family:inherit; font-size:17px; text-align:left;
+    background:#fff; border:1.5px solid var(--line); border-radius:10px;
+    padding:14px 18px; cursor:pointer; color:var(--ink);
+    transition:all .2s; line-height:1.5;
+  }
+  .opt:hover:not(:disabled){border-color:var(--gold); background:#fff8e6; transform:translateY(-2px);}
+  .opt:disabled{cursor:default;}
+  .opt .key{
+    display:inline-block; width:26px; height:26px; line-height:26px; text-align:center;
+    border-radius:50%; background:var(--paper2); color:var(--ink2);
+    font-size:14px; margin-right:10px;
+  }
+  .opt.right{background:#e6f4ea; border-color:var(--green); color:var(--green);}
+  .opt.right .key{background:var(--green); color:#fff;}
+  .opt.wrong{background:#fdecea; border-color:var(--red); color:var(--red);}
+  .opt.wrong .key{background:var(--red); color:#fff;}
+  .result{
+    text-align:center; padding:40px 20px;
+  }
+  .result .score{
+    font-size:72px; color:var(--vermilion); font-weight:bold; margin:10px 0;
+  }
+  .result .verdict{font-size:22px; color:var(--ink); margin-bottom:8px;}
+  .result .detail{color:var(--ink2); font-size:16px; margin-bottom:30px;}
+  .btn{
+    font-family:inherit; font-size:17px; padding:12px 34px;
+    background:var(--ink); color:var(--paper); border:none; border-radius:8px;
+    cursor:pointer; letter-spacing:3px;
+  }
+  .btn:hover{background:var(--vermilion);}
+  .sync-status{margin-top:16px;font-size:14px;line-height:1.6;color:var(--ink2);}
+  .sync-status.ok{color:var(--green);}
+  .sync-status.warn{color:var(--red);font-weight:bold;}
+  .report-link{display:none;margin-top:12px;margin-left:1.6em;color:var(--green);font-weight:bold;text-decoration:none;font-size:16px;letter-spacing:1px;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;}
+  .hint{
+    text-align:center; margin-top:22px; color:var(--gold);
+    font-size:15px; letter-spacing:3px; animation:blink 1.2s infinite;
+  }
+  @keyframes blink{0%,100%{opacity:.4;}50%{opacity:1;}}
+  .review{
+    margin-top:30px; text-align:left; border-top:1px dashed var(--line);
+    padding-top:18px;
+  }
+  .review h3{
+    font-size:18px; color:var(--vermilion); margin-bottom:14px; letter-spacing:2px;
+  }
+  .review-item{
+    font-size:16px; line-height:1.9; color:var(--ink);
+    background:#fdf6e3; border-left:3px solid var(--gold);
+    border-radius:6px; padding:8px 14px; margin-bottom:8px;
+  }
+  .review-item .wl{color:var(--vermilion); font-weight:bold;}
+  .review-item .ans{color:var(--green); font-weight:bold; margin-left:6px;}
+  @media(max-width:560px){
+    .opts{grid-template-columns:1fr;}
+    .sentence{font-size:23px;}
+    .card{padding:34px 22px 28px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="quizView">
+    <div class="topbar">
+      <span id="qNum">第 1 / 20 题</span>
+      <div class="progress"><i id="bar"></i></div>
+      <span id="scoreLive"><span id="userNickname"></span><span id="scoreText">得分 0</span></span>
+    </div>
+    <div class="card">
+      
+      <div class="sentence" id="sent"></div>
+      <div class="source" id="source"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+  </div>
+  <div id="resultView" style="display:none">
+    <div class="card result">
+      <div class="verdict" id="verdict"></div>
+      <div class="score" id="score"></div>
+      <div class="detail" id="detail"></div>
+      <div class="review" id="review" style="display:none">
+        <h3>错题回顾</h3>
+        <div id="reviewList"></div>
+      </div>
+      <div id="syncStatus" class="sync-status"></div>
+      <button class="btn" id="againBtn" type="button" style="display:none">再练20题</button>
+      <a id="reportLink" class="report-link" href="#">查看学习汇总</a>
+    </div>
+  </div>
+</div>
+<script src="v2-client.js"></script>
+<script>
+'use strict';
+const TOTAL = 20;
+let order = [], idx = 0, right = 0, locked = false, wrongList = [];
+let session = null, answers = [], revision = 0;
+let syncInFlight = false, syncDone = false;
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function renderNickname(nickname){
+  const n = String(nickname || '').trim();
+  document.getElementById('userNickname').textContent = n ? n + ' ' : '';
+}
+
+function friendlyError(e){
+  const map = {
+    invalid_token: '链接缺少有效的学习码 token',
+    network_error: '网络连接失败或超时',
+    invalid_server_response: '服务器响应异常',
+    server_error: '读取学习记录失败'
+  };
+  return map[e && e.code] || '读取学习记录失败';
+}
+
+async function init(){
+  try{
+    const state = await WenyanV2.start();
+    session = state.session;
+    order = session.questions;
+    if(!Array.isArray(order) || order.length !== TOTAL) throw Object.assign(new Error('invalid_server_response'), { code: 'invalid_server_response' });
+    revision = Number(session.revision) || 0;
+    renderNickname(session.userNickname);
+    answers = state.answers.map(a => ({ qid: a.qid, selected: a.selected }));
+    right = 0;
+    wrongList = [];
+    answers.forEach((a, i) => {
+      const q = order[i];
+      if(a.selected === q.answer) right++;
+      else wrongList.push(q);
+    });
+    idx = Number(state.questionIndex) || 0;
+    if(idx >= order.length){
+      idx = order.length;
+      showResult();
+      showPendingRestore();
+    }else{
+      render();
+    }
+  }catch(e){
+    document.getElementById('sent').textContent = '无法开始练习';
+    document.getElementById('source').className = 'source modern';
+    document.getElementById('source').textContent = friendlyError(e) + '。请检查网络或学习链接。';
+    document.getElementById('opts').innerHTML = '';
+  }
+}
+
+// 音效：Web Audio
+let actx;
+function ensureCtx(){
+  if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function beep(freqs, dur, type='sine', vol=0.22){
+  try{
+    const ctx = ensureCtx();
+    const now = ctx.currentTime;
+    freqs.forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type=type; o.frequency.value=f;
+      const t = now + i*dur*0.85;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    });
+  }catch(e){ console.warn('audio', e); }
+}
+const sndRight = ()=>beep([523,659,784], 0.14, 'sine', 0.22);   // C5 E5 G5
+const sndWrong = ()=>beep([220,165], 0.28, 'sawtooth', 0.15); // A3 E3 低沉
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function highlight(sent, word){
+  // 转义后再把 word 全部高亮
+  let s = esc(sent);
+  const w = esc(word);
+  return s.split(w).join('<span class="hl">'+w+'</span>');
+}
+
+let advanceTimer=null, continueHandler=null, renderToken=0;
+function clearPendingAdvance(){
+  if(advanceTimer!==null){clearTimeout(advanceTimer);advanceTimer=null;}
+  if(continueHandler){document.removeEventListener('click',continueHandler,true);continueHandler=null;}
+}
+function render(){
+  clearPendingAdvance(); renderToken++; locked=false;
+  const oldHint=document.getElementById('continueHint'); if(oldHint) oldHint.remove();
+  const q=order[idx];
+  document.getElementById('qNum').textContent=`第 ${idx+1} / ${order.length} 题`;
+  document.getElementById('bar').style.width=(idx/order.length*100)+'%';
+  document.getElementById('scoreText').textContent='得分 '+right*5;
+  document.getElementById('sent').innerHTML=highlight(q.sentence,q.word);
+  const sourceEl=document.getElementById('source'); sourceEl.className='source'; sourceEl.textContent=q.source;
+  const box=document.getElementById('opts'); box.replaceChildren();
+  const keys=['A','B','C','D'];
+  shuffle([...q.options]).forEach((o,i)=>{
+    const b=document.createElement('button'); b.type='button'; b.className='opt'; b.disabled=false; b.dataset.value=o;
+    const key=document.createElement('span'); key.className='key'; key.textContent=keys[i];
+    b.append(key,document.createTextNode(o));
+    b.addEventListener('click',ev=>{ev.stopPropagation();choose(b,o,q,renderToken);},{once:true});
+    box.appendChild(b);
+  });
+}
+function renderModern(q){
+  const sourceEl=document.getElementById('source');
+  sourceEl.className='source modern';
+  const modern=String(q.modern||'暂无现代文译文');
+  const answer=String(q.answer||'');
+  if(answer && modern.includes(answer)){
+    const pos=modern.indexOf(answer);
+    sourceEl.replaceChildren(
+      document.createTextNode(modern.slice(0,pos)),
+      Object.assign(document.createElement('span'),{className:'modern-answer',textContent:answer}),
+      document.createTextNode(modern.slice(pos+answer.length))
+    );
+  }else{
+    sourceEl.textContent=modern;
+  }
+}
+function choose(btn,chosen,q,token){
+  if(locked||token!==renderToken)return; locked=true; clearPendingAdvance();
+  answers.push({qid:q.qid, selected:chosen});
+  WenyanV2.save(session, answers, idx+1);
+  const buttons=[...document.querySelectorAll('#opts .opt')];
+  buttons.forEach(b=>{b.disabled=true;b.classList.remove('right','wrong');});
+  if(chosen===q.answer){
+    right++; btn.classList.add('right');
+    renderModern(q);
+    sndRight();
+  }else{
+    wrongList.push(q); btn.classList.add('wrong');
+    buttons.forEach(b=>{if(b.dataset.value===q.answer)b.classList.add('right');});
+    renderModern(q);
+    sndWrong();
+  }
+  const hint=document.createElement('div'); hint.className='hint'; hint.id='continueHint'; hint.textContent='— 点击屏幕任意处继续 —'; document.querySelector('#quizView .card').appendChild(hint);
+  continueHandler=ev=>{if(token!==renderToken)return;ev.preventDefault();ev.stopPropagation();clearPendingAdvance();next(token);};
+  setTimeout(()=>{if(locked&&token===renderToken&&continueHandler)document.addEventListener('click',continueHandler,{capture:true,once:true});},120);
+}
+function next(token){
+  if(token!==undefined&&token!==renderToken)return; clearPendingAdvance(); idx++;
+  if(idx>=order.length){
+    idx=order.length;
+    showResult();
+    syncRound();
+  }else render();
+}
+function highlightReview(sent,word,answer){
+  let s=esc(sent);
+  const w=esc(word);
+  return s.split(w).join(`<span class="hl"> ${w}<span class="ans">（${esc(answer)}）</span> </span>`);
+}
+function showResult(){
+  document.getElementById('quizView').style.display='none';
+  document.getElementById('resultView').style.display='block';
+  const total = order.length;
+  const score = Math.round(right/total*100);
+  document.getElementById('score').textContent = score + ' 分';
+  document.getElementById('detail').textContent = `共 ${total} 题，答对 ${right} 题，正确率 ${Math.round(right/total*100)}%`;
+  let v;
+  if(score>=90) v = '出师大捷，古文小达人就是你！';
+  else if(score>=75) v = '不错哟，再熟一分便臻化境。';
+  else if(score>=60) v = '及格了，温故而知新，可以更进一步。';
+  else v = '莫急，回去把错处多看几遍，下次定会更好。';
+  document.getElementById('verdict').textContent = v;
+
+  // 错题回顾
+  if(wrongList.length > 0){
+    const rv = document.getElementById('review');
+    const rl = document.getElementById('reviewList');
+    rv.style.display = 'block';
+    rl.innerHTML = '';
+    wrongList.forEach(q=>{
+      const div = document.createElement('div');
+      div.className = 'review-item';
+      div.innerHTML = highlightReview(q.sentence,q.word,q.answer);
+      rl.appendChild(div);
+    });
+  }
+
+  if(score>=75) beep([523,659,784,1047],0.15,'sine',0.2);
+  else beep([392,330,262],0.2,'triangle',0.18);
+}
+function showPendingRestore(){
+  const status=document.getElementById('syncStatus'), btn=document.getElementById('againBtn'), reportLink=document.getElementById('reportLink');
+  status.className='sync-status warn';
+  status.textContent='检测到本轮答题记录尚未同步，请点击重试。';
+  btn.disabled=false; btn.textContent='重新同步'; btn.style.display='inline-block';
+  btn.onclick=()=>syncRound();
+  reportLink.style.display='none';
+}
+async function syncRound(){
+  if(!session || syncInFlight || syncDone) return;
+  syncInFlight=true;
+  const status=document.getElementById('syncStatus'), btn=document.getElementById('againBtn'), reportLink=document.getElementById('reportLink');
+  status.className='sync-status'; status.textContent='正在同步本轮学习记录…';
+  btn.disabled=true; btn.style.display='none'; reportLink.style.display='none';
+  try{
+    const data = await WenyanV2.complete(session, answers, revision);
+    syncDone=true;
+    if(Number.isFinite(Number(data.revision))) revision=Number(data.revision);
+    if(typeof data.userNickname === 'string') renderNickname(data.userNickname);
+    status.className='sync-status ok';
+    status.textContent='✓ 本轮学习记录已同步';
+    btn.disabled=false; btn.textContent='再练20题'; btn.style.display='inline-block';
+    btn.onclick=()=>location.reload();
+    reportLink.href='report.html?token='+encodeURIComponent(WenyanV2.getToken());
+    reportLink.style.display='inline-block';
+  }catch(e){
+    btn.disabled=false; reportLink.style.display='none';
+    if(e && e.code==='revision_conflict' && Number.isSafeInteger(Number(e.currentRevision))){
+      revision=Number(e.currentRevision);
+      status.className='sync-status warn';
+      status.textContent='学习进度已更新，本轮答案已保留，请点击重试。';
+      btn.textContent='重新同步'; btn.onclick=()=>syncRound();
+    }else if(e && ['session_expired','session_bank_outdated','session_not_found'].includes(e.code)){
+      status.className='sync-status warn';
+      status.textContent='本轮学习记录已失效，请重新开始。';
+      btn.textContent='重新开始'; btn.onclick=()=>location.reload();
+    }else if(e && e.code==='session_already_completed'){
+      status.className='sync-status warn';
+      status.textContent='本轮已在其他页面完成同步，请重新开始。';
+      btn.textContent='重新开始'; btn.onclick=()=>location.reload();
+    }else{
+      status.className='sync-status warn';
+      status.textContent='⚠ 本轮学习记录尚未同步，请保持本页打开并重试。';
+      btn.textContent='重新同步'; btn.onclick=()=>syncRound();
+    }
+    btn.style.display='inline-block';
+  }finally{
+    syncInFlight=false;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
+<!-- 内容由AI生成 · V2 测试页 -->
